@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="孩子闹情绪？先帮你60秒冷静，再给你一句能说的话。">
+<title>冷静-引导 · 家长情绪急救</title>
+<style>
+  :root {
+    --bg: #fdf8f4;
+    --card-bg: #fff;
+    --text: #3d3434;
+    --text-light: #8c7a74;
+    --accent: #e8a87c;
+    --accent-soft: #fce8d7;
+    --accent-deep: #d4916a;
+    --calm-blue: #a8c8e8;
+    --calm-blue-soft: #e4f0f8;
+    --success: #7cbd8c;
+    --success-soft: #e4f4e8;
+    --warn: #e8c87c;
+    --radius: 16px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Screen management */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .screen.active {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ====== Welcome Screen ====== */
+  .welcome-header {
+    text-align: center;
+    padding-top: 48px;
+  }
+  .welcome-icon {
+    font-size: 56px;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .welcome-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .welcome-sub {
+    font-size: 15px;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+  .welcome-features {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 40px 0 32px;
+    padding-left: 20px;
+  }
+  .feature-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .feature-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .feature-dot.breath { background: var(--calm-blue-soft); }
+  .feature-dot.script { background: var(--accent-soft); }
+  .feature-dot.share { background: var(--success-soft); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    -webkit-appearance: none;
+  }
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+  .btn-start {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(232, 168, 124, 0.35);
+    margin-bottom: 10px;
+  }
+  .btn-start:active {
+    box-shadow: 0 2px 10px rgba(232, 168, 124, 0.25);
+  }
+  .btn-guide-direct {
+    background: var(--calm-blue);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(168, 200, 232, 0.35);
+  }
+  .btn-guide-direct:active {
+    box-shadow: 0 2px 10px rgba(168, 200, 232, 0.25);
+  }
+
+  .welcome-footnote {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+
+  /* ====== Calming Screen ====== */
+  .calm-container {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+
+  .breath-circle-wrapper {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .breath-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--calm-blue-soft), var(--calm-blue));
+    animation: breathe 8s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.5s ease;
+  }
+  .breath-circle.mid { background: radial-gradient(circle at 40% 40%, #e8d4f0, #c8a8d8); }
+  .breath-circle.end { background: radial-gradient(circle at 40% 40%, var(--success-soft), var(--success)); }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.7); opacity: 0.7; }
+    50% { transform: scale(1); opacity: 1; }
+  }
+
+  .breath-text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    width: 140px;
+    line-height: 1.5;
+  }
+  .countdown-number {
+    font-size: 54px;
+    font-weight: 300;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -2px;
+  }
+  .countdown-label {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: -8px;
+  }
+
+  .calm-skip {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 14px;
+    padding: 12px 24px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* ====== Transition Screen ====== */
+  .transition-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .transition-emoji {
+    font-size: 64px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .transition-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .transition-sub {
+    font-size: 15px;
+    color: var(--text-light);
+    text-align: center;
+  }
+  .btn-guide {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(232, 168, 124, 0.35);
+    margin-top: 16px;
+  }
+
+  /* ====== Guidance Screen ====== */
+  .guide-header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .guide-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .guide-sub {
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  .guide-to-calm {
+    color: var(--calm-blue);
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .guide-to-calm:active {
+    opacity: 0.7;
+  }
+
+  .scenario-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .scenario-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .scenario-card:active {
+    transform: scale(0.985);
+  }
+  .scenario-card.expanded {
+    border-color: var(--accent);
+  }
+  .scenario-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .scenario-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .scenario-icon.ico-emotion { background: #fef0ec; }
+  .scenario-icon.ico-safety { background: #fef0f4; }
+  .scenario-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .scenario-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .scenario-desc {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scenario-arrow {
+    font-size: 14px;
+    color: #c0b8b4;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+  .scenario-card.expanded .scenario-arrow {
+    transform: rotate(180deg);
+  }
+  .scenario-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, margin-top 0.35s ease, opacity 0.25s ease;
+    opacity: 0;
+  }
+  .scenario-card.expanded .scenario-content {
+    max-height: 600px;
+    margin-top: 14px;
+    opacity: 1;
+    overflow-y: auto;
+  }
+  /* Script switcher tabs */
+  .script-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .script-tab {
+    flex: 1;
+    padding: 8px 6px;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text-light);
+    transition: all 0.15s ease;
+  }
+  .script-tab.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+  }
+  .safety .script-tab.active {
+    border-color: #e8734a;
+    background: #fef0eb;
+    color: #c94d2a;
+  }
+
+  /* Two-block script content */
+  .say-block {
+    margin-bottom: 10px;
+  }
+  .say-label {
+    font-size: 12px;
+    color: var(--accent-deep);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .say-text {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .say-text .hl {
+    color: #c5522b;
+    font-weight: 700;
+    font-style: normal;
+  }
+  .safety .say-text {
+    background: #fef0eb;
+  }
+  .why-block {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-light);
+    padding: 0 2px;
+  }
+  .why-label {
+    font-size: 12px;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .script-label {
+    font-size: 13px;
+    color: var(--accent-deep);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .script-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .script-tip {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  /* Safety section card override */
+  .scenario-card.safety.expanded {
+    border-color: #e8734a;
+  }
+  .safety .script-text {
+    background: #fef0eb;
+  }
+  .safety .script-label {
+    color: #c94d2a;
+  }
+
+  /* Section header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 2px;
+    margin-bottom: 2px;
+  }
+  .section-header-emotion { color: var(--accent-deep); }
+  .section-header-safety { color: #c94d2a; }
+  .section-header-icon {
+    font-size: 20px;
+  }
+  .section-header-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .section-header-sub {
+    font-size: 11px;
+    color: var(--text-light);
+  }
+
+  /* Media (for future img/video) */
+  .media-placeholder.has-media {
+    margin-top: 12px;
+  }
+  .media-placeholder img,
+  .media-placeholder video {
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  /* Technique tags (compact inline row) */
+  .techniques-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0ece8;
+    font-size: 12px;
+  }
+  .technique-tag {
+    font-weight: 600;
+    cursor: default;
+  }
+  .technique-tag.tag-warm { color: #b04040; }
+  .technique-tag.tag-action { color: #3a703a; }
+  .technique-tag.tag-boundary { color: #b06030; }
+  .technique-tag.tag-think { color: #5050a0; }
+  .technique-tag.tag-safety { color: #984060; }
+  .technique-tag-sep {
+    color: #d0c8c4;
+    font-weight: 400;
+  }
+  .techniques-tags {
+    cursor: pointer;
+    user-select: none;
+  }
+  .technique-tag-hint {
+    color: #c0b8b4;
+    font-size: 11px;
+    margin-left: 4px;
+    transition: transform 0.2s ease;
+  }
+  .technique-tag-hint.open {
+    transform: rotate(180deg);
+  }
+  .technique-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .technique-detail.show {
+    max-height: 400px;
+  }
+  .technique-dot {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+    padding-left: 2px;
+  }
+  .technique-dot::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .technique-dot.dot-warm::before { background: #d08080; }
+  .technique-dot.dot-action::before { background: #70a070; }
+  .technique-dot.dot-boundary::before { background: #c09060; }
+  .technique-dot.dot-think::before { background: #8080c0; }
+  .technique-dot.dot-safety::before { background: #b06080; }
+  .technique-dot-name {
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .technique-dot-desc {
+    color: var(--text-light);
+  }
+  .guide-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .btn-feedback {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(232, 168, 124, 0.35);
+    transition: transform 0.15s ease;
+  }
+  .btn-feedback:active {
+    transform: scale(0.98);
+  }
+
+  /* ====== Feedback Modal ====== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-sheet {
+    background: #fff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px 20px 0 0;
+    padding: 28px 24px 36px;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .modal-overlay.active .modal-sheet {
+    transform: translateY(0);
+  }
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: #ddd;
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .feedback-q {
+    margin-bottom: 20px;
+  }
+  .feedback-q-label {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .feedback-options {
+    display: flex;
+    gap: 10px;
+  }
+  .feedback-opt {
+    flex: 1;
+    padding: 12px 8px;
+    border: 2px solid #eee;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+    color: var(--text);
+  }
+  .feedback-opt:active {
+    transform: scale(0.96);
+  }
+  .feedback-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+  }
+  .btn-submit-feedback {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.15s ease;
+  }
+  .btn-submit-feedback:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-submit-feedback:not(:disabled):active {
+    transform: scale(0.98);
+  }
+  .feedback-thanks {
+    text-align: center;
+    padding: 20px 0;
+    display: none;
+  }
+  .feedback-thanks.show {
+    display: block;
+  }
+  .thanks-emoji {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+  .thanks-text {
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ====== Share Section ====== */
+  .share-section {
+    text-align: center;
+    margin-top: 20px;
+  }
+  .share-hint {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+  .btn-share {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 24px;
+    background: var(--success);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(124, 189, 140, 0.3);
+    transition: transform 0.15s ease;
+  }
+  .btn-share:active {
+    transform: scale(0.96);
+  }
+  /* ====== Toast ====== */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-120px);
+    background: #333;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 14px;
+    z-index: 200;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ====== Analytics debug (hidden in prod) ====== */
+  .analytics-debug {
+    position: fixed;
+    bottom: 8px;
+    right: 8px;
+    font-size: 10px;
+    color: #ccc;
+    z-index: 300;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ====== Welcome Screen ====== -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-header">
+      <div class="welcome-icon">🧘</div>
+      <div class="welcome-title">孩子闹情绪，<br>你比孩子还崩溃？</div>
+      <div class="welcome-sub">先稳住自己，再说该说的话</div>
+    </div>
+    <div class="welcome-features">
+      <div class="feature-row">
+        <div class="feature-dot breath">🫁</div>
+        <span>60 秒呼吸引导，帮你先冷静</span>
+      </div>
+      <div class="feature-row">
+        <div class="feature-dot script">💬</div>
+        <span>覆盖高频育儿场景的引导话术</span>
+      </div>
+    </div>
+    <button class="btn-primary btn-start" id="btn-start" onclick="startCalm()">
+      我开始冷静
+    </button>
+    <button class="btn-primary btn-guide-direct" onclick="goDirectToGuide()">
+      我情绪还行，直接看话术
+    </button>
+    <div class="welcome-footnote">
+      情绪上头时点「开始冷静」<br>平时可以「直接看话术」提前准备
+    </div>
+  </div>
+
+  <!-- ====== Calming Screen ====== -->
+  <div class="screen" id="screen-calm">
+    <div class="calm-container">
+      <div class="breath-circle-wrapper">
+        <div class="breath-circle" id="breath-circle">
+          <span class="breath-text" id="breath-text">跟着圆圈呼吸</span>
+        </div>
+      </div>
+      <div class="countdown-number" id="countdown">60</div>
+      <div class="countdown-label">秒</div>
+    </div>
+    <button class="calm-skip" id="btn-skip" onclick="skipCalm()">我好了，跳过</button>
+  </div>
+
+  <!-- ====== Transition Screen ====== -->
+  <div class="screen" id="screen-transition">
+    <div class="transition-container">
+      <div class="transition-emoji">😌</div>
+      <div class="transition-title">你现在可以了</div>
+      <div class="transition-sub">看看不同场景下，<br>你可以对孩子说什么</div>
+      <button class="btn-primary btn-guide" onclick="showGuidance()">
+        看看怎么跟孩子说
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== Guidance Screen ====== -->
+  <div class="screen" id="screen-guide">
+    <div class="guide-header">
+      <div class="guide-title">选一个你正在遇到的场景</div>
+      <div class="guide-sub">每个场景两种策略，拿来就能说 · <a class="guide-to-calm" onclick="startCalm()">先冷静一下</a></div>
+    </div>
+    <div class="scenario-list" id="scenario-list"></div>
+    <div class="guide-actions">
+      <button class="btn-feedback" onclick="openFeedback()">💭 给我反馈</button>
+    </div>
+    <div class="share-section">
+      <div class="share-hint">觉得有用？分享给其他家长</div>
+      <button class="btn-share" onclick="doShare()">
+        📤 分享给需要的家长
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal-overlay" id="feedback-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">1 分钟，帮我做得更好</div>
+    <div id="feedback-form">
+      <div class="feedback-q">
+        <div class="feedback-q-label">你刚才是在孩子情绪爆发时使用的吗？</div>
+        <div class="feedback-options" id="q0-options">
+          <button class="feedback-opt" data-q="0" data-v="yes">是，孩子正在闹情绪</button>
+          <button class="feedback-opt" data-q="0" data-v="no">不是，只是好奇看看</button>
+        </div>
+      </div>
+      <div class="feedback-q">
+        <div class="feedback-q-label">1. 冷静引导对你有帮助吗？</div>
+        <div class="feedback-options" id="q1-options">
+          <button class="feedback-opt" data-q="1" data-v="helpful">很有帮助</button>
+          <button class="feedback-opt" data-q="1" data-v="somewhat">有一点</button>
+          <button class="feedback-opt" data-q="1" data-v="not-useful">没什么用</button>
+        </div>
+      </div>
+      <div class="feedback-q">
+        <div class="feedback-q-label">2. 你会把这个分享给其他家长吗？</div>
+        <div class="feedback-options" id="q2-options">
+          <button class="feedback-opt" data-q="2" data-v="yes">会</button>
+          <button class="feedback-opt" data-q="2" data-v="maybe">可能会</button>
+          <button class="feedback-opt" data-q="2" data-v="no">不会</button>
+        </div>
+      </div>
+      <button class="btn-submit-feedback" id="btn-submit-fb" disabled onclick="submitFeedback()">
+        提交反馈
+      </button>
+    </div>
+    <div class="feedback-thanks" id="feedback-thanks">
+      <div class="thanks-emoji">🙏</div>
+      <div class="thanks-text">谢谢你的反馈！<br>这会帮我把工具做得更好</div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== State ======
+const STATE = {
+  screen: 'welcome',
+  calmStarted: false,
+  calmComplete: false,
+  calmSkipped: false,
+  countdown: 60,
+  timerInterval: null,
+  viewedScenarios: new Set(),
+  feedback: { q0: null, q1: null, q2: null },
+  events: []
+};
+
+// ====== Scenario Data ======
+const SCENARIO_SECTIONS = [
+  {
+    id: 'emotion',
+    title: '情绪引导',
+    subtitle: '先稳住自己，再引导孩子——冷静之后的正确打开方式',
+    headerIcon: '🧘',
+    sectionClass: '',
+    scenarios: [
+      {
+        id: '超市哭闹',
+        icon: '🛒',
+        name: '超市哭闹',
+        desc: '孩子在超市要买东西被拒绝后大哭',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 温和坚定',
+                        say: '"妈妈知道你很想要那个玩具，不能买让你特别失望。（停顿，等孩子看你）但是我们今天说好了只买菜，玩具不在计划里。现在**给你两个选择**——你来推车，还是帮妈妈找酸奶？"',
+            why: '先承认感受，再重申约定，最后用选择权把注意力拉走。孩子要的不是玩具，是被理解的感受。'
+          },
+          {
+            label: '话术 B · 游戏化转移',
+                        say: '"哇这个玩具看起来好好玩！（先认可孩子的眼光）我们来玩个游戏——你用眼睛给玩具拍张照，存到脑袋里，回家画出来。这样它就不会跑掉了。现在我们先去完成买菜任务，看看谁是找东西冠军？"',
+            why: '用游戏把「得不到」变成「另一种得到」。3-6 岁孩子对游戏的服从性远高于对命令的服从。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-warm', name: '情绪命名', desc: '说出孩子的感受——「你很失望」。当孩子发现你说中了他的感觉，情绪强度会下降 30-50%。' },
+          { badge: 'pill-boundary', name: '设定边界', desc: '用「约定」而不是「命令」来拒绝。提前立好的规则比临时拒绝更容易被接受。' },
+          { badge: 'pill-action', name: '有限选择', desc: '给 2 个你都能接受的选择，让孩子重新获得掌控感，这是最快转移注意力的方式。' }
+        ],
+        tip: '关键动作：蹲下来跟孩子平视，音量降低到只有他能听见。你在跟他的情绪对话，不是跟周围人的目光对话。'
+      },
+      {
+        id: '不肯睡觉',
+        icon: '😴',
+        name: '不肯睡觉',
+        desc: '到了睡觉时间孩子各种拖延、闹情绪',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 掌控感 + 仪式',
+                        say: '"**我知道**你还想玩，要停下来确实不开心。我们来个 3 分钟闪电战——**你选**先刷牙还是先换睡衣？好的，刷完牙**你选**一本绘本，讲完我们就关灯。**你选**哪一本？"',
+            why: '每个环节都让孩子做主，抗拒就变成了闯关。不是你在逼他睡觉，是他在完成自己选的流程。'
+          },
+          {
+            label: '话术 B · 比赛 + 倒计时',
+                        say: '"我们来比赛！看谁先变成木头人躺在枕头上——3、2、1，木头人！（一起躺下）现在木头人不能动哦，看谁坚持得久。闭上眼睛的木头人加一分……"',
+            why: '把枯燥的入睡变成一场游戏竞赛，孩子的斗志会盖过抗拒心。缺点是只能偶尔用，每天都比赛会累死你自己。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-action', name: '给掌控感', desc: '在框架内让孩子自己做决定。你说的是「先刷牙还是先换睡衣」，不是「要不要睡觉」。框架你定，细节他定。' },
+          { badge: 'pill-action', name: '可预测的仪式', desc: '固定的睡前流程会形成条件反射。大脑一旦识别「这是睡觉流程」，褪黑素就开始分泌。' },
+          { badge: 'pill-action', name: '游戏化', desc: '把对抗变成游戏，孩子的大脑会把服从重新定义为「赢」。适合 3-6 岁，不能每天都玩同一招。' }
+        ],
+        tip: '睡前 30 分钟关掉所有屏幕（包括你的手机），蓝光会抑制褪黑素。如果孩子说「不困」，不争论，直接进入流程——身体会在流程中自己困。'
+      },
+      {
+        id: '作业冲突',
+        icon: '✏️',
+        name: '作业冲突',
+        desc: '辅导作业时双方都情绪升级',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 暂停 + 组队',
+                        say: '"我们都**暂停一下**。这道题确实有点绕，我小时候也被这种题难倒过。（不是假装的，真的去想自己小时候）我们休息 5 分钟，你去喝口水，我去阳台站一会，然后回来——**我们是一队的**，**一起搞定它**。"',
+            why: '关键词：「我们是一队的」。当孩子觉得你在对面审视他，大脑进入防御模式，什么都学不进去。'
+          },
+          {
+            label: '话术 B · 拆分 + 庆祝',
+                        say: '"这道题看起来好大一块。我们先吃掉一小口——你只做第一小问，做完就**击掌**庆祝。（**击掌**后）太棒了，现在你觉得第二问可以试试吗？如果不想，我写一步你写一步，交换着来。"',
+            why: '把一座山拆成台阶，每上一阶都庆祝。孩子怕的不是难，是「我做不到」的恐惧。小胜利会累积出信心。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-think', name: '暂停信号', desc: '当你感到喉咙发紧、音量在升高，这是你进入「战斗模式」的生理信号。立刻喊暂停——不是放弃，是防止说伤人的话。' },
+          { badge: 'pill-think', name: '我们 vs 问题', desc: '把「你怎么还不会」重构为「我们一起想办法」。你不是考官，你是队友。' },
+          { badge: 'pill-think', name: '任务拆分', desc: '一大块任务触发焦虑，一小步任务触发行动。拆到孩子觉得「这个我可以」的粒度，用庆祝建立正反馈循环。' }
+        ],
+        tip: '你的目标是帮孩子学会面对困难，不是让这道题今天必须做对。如果孩子崩溃了而你还在纠结题目对错，你已经在伤害比你想要的结果更重要的东西。'
+      },
+      {
+        id: '分离焦虑',
+        icon: '🏫',
+        name: '分离焦虑',
+        desc: '送幼儿园或出门时孩子哭闹不让走',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 四层安全感',
+                        say: '"妈妈看到你不想让我走，你很难过。（**先确认感受，不急着安慰**）我上班的时候也会想你。你在幼儿园跟老师和小伙伴玩，下午 4 点——你看钟指到这里的时候——我准时站在门口第一个接你。**拉钩**。来，我给你的手心亲一下，你想我的时候把手贴在脸上，我的亲亲就会跑出来。"',
+            why: '确认感受 + 确定时间锚点 + 身体仪式 + 安全物品。四层叠满，孩子心里会踏实很多。'
+          },
+          {
+            label: '话术 B · 社交故事预热',
+                        say: '提前一天晚上铺垫：「明天早上我们去幼儿园，到了门口你会有一点点难过，这很正常。到时候我们做一个超级快的告别仪式——抱三下，亲一下，然后你说拜拜，我就走。你进教室后老师会带你们玩——你猜明天第一个游戏是什么？」',
+            why: '把事情提前「预演」一遍，大脑经历过一次，第二天就不是未知的恐惧，而是按剧本走。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-warm', name: '确认感受', desc: '不要急着说「没事的」。先承认他的难过是真实的。被理解后，情绪强度会自然下降，这时再给方案。' },
+          { badge: 'pill-think', name: '告别仪式', desc: '一个固定、简短、重复的告别流程。仪式提供确定性，确定性消解焦虑。核心：做完了就真的走，不反复回头。' },
+          { badge: 'pill-safety', name: '安全物品/印记', desc: '一个可以携带的、能唤起你的小物件或小动作（亲亲手心、纸条、魔法糖）。它让孩子觉得连接没有断裂。' },
+          { badge: 'pill-boundary', name: '不偷偷溜走', desc: '溜走破坏信任，明天的焦虑会翻倍。宁可当面告别哭 3 分钟，不要偷溜换来今天的平静。' }
+        ],
+        tip: '提前 5-10 分钟到幼儿园门口，预留告别的情绪时间。告别完成后，笑着转身离开，不一步三回头。你越笃定，孩子越安心。'
+      },
+      {
+        id: '公共场合发脾气',
+        icon: '🍽️',
+        name: '公共场合发脾气',
+        desc: '在餐厅、商场等场合孩子情绪爆发',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 低声 + 换环境',
+                        say: '（**蹲下**，靠近孩子耳边，**声音压到只有他听得到**）「你现在很生气。**你可以生气**，这没问题。但在这里大声喊会影响到别人，我们**先出去**站两分钟，你**深呼吸**三次，然后**小声**告诉我你想要什么。」',
+            why: '带出环境，离开围观目光。低声本身就有镇定效果——孩子为了听清你在说什么，会自然降低音量。'
+          },
+          {
+            label: '话术 B · 快速共情 + 二选一',
+                        say: '（**蹲下平视**，**把手轻轻放在他肩膀上**）「你真的很生气，因为——（替他说出原因）。这种感觉**我知道**。现在有两个选项：我们出去透透气再回来，或者在这里我抱着你坐三分钟。**你选**哪个？」',
+            why: '身体接触 + 替他把说不清的情绪说出来 + 给两个选项恢复控制感。用手轻搭肩膀比口头说 100 句都有用。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-think', name: '低声效应', desc: '人在焦虑时音量会不自觉升高，高声又反过来加剧焦虑。刻意压低声音会打破这个循环，让自己也冷静下来。' },
+          { badge: 'pill-think', name: '换环境', desc: '离开刺激源。孩子当下的情绪跟环境绑定，换个物理空间，情绪也会跟着重置。' },
+          { badge: 'pill-boundary', name: '不围观效应', desc: '你的目标是帮孩子恢复平静，不是向路人证明你是好家长。把注意力从「别人怎么看」拉回到「孩子需要什么」。' }
+        ],
+        tip: '提前预防胜过现场救火。进餐厅前蹲下说一句：「这里面大家说话都很小声，我们也要做小声说话的人，你可以吗？」——给孩子一个角色，而不是一个命令。'
+      },
+      {
+        id: '闯祸打翻东西',
+        icon: '🫗',
+        name: '闯祸/打翻东西',
+        desc: '孩子不小心打翻东西或弄坏物品后害怕大哭',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 先关心人再处理事',
+                        say: '第一时间**蹲下来**看孩子：「你没受伤吧？有没有划到手？」（**先确认安全，不是先问责**）确认没事后：「**吓到了对不对**？没关系，东西可以收拾。来，我们一起拿抹布，你擦这边我擦那边。」',
+            why: '孩子闯祸后最怕的不是东西坏了，是「妈妈会不会不爱我了」。先传递安全信号，再处理后果。'
+          },
+          {
+            label: '话术 B · 把事故变成课堂',
+                        say: '「哇，果汁洒了。（平静的语气）没关系，每个人都会不小心。你知道现在我们第一步要做什么吗？拿纸巾。第二步呢？擦干净。第三步——再去倒一杯。**你来还是我来**？」',
+            why: '把「你做错了」变成「我们有流程」。孩子在流程中学会的不是恐惧，是解决问题的方法。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-warm', name: '先共情再追责', desc: '第一时间关注孩子的人身安全和情绪状态，而不是物品损坏。孩子需要确认「我比东西重要」。' },
+          { badge: 'pill-think', name: '错误正常化', desc: '告诉孩子「每个人都会不小心」，把事故从道德评判变成中性事件。' },
+          { badge: 'pill-action', name: '示范补救', desc: '带着孩子一起收拾，而不是你替他收拾或命令他收拾。一起做的过程就是最好的示范教育。' }
+        ],
+        tip: '控制你的第一反应。如果你脱口而出「你看看你！」——这句话会留在孩子心里比洒掉的果汁久得多。深呼吸一秒再说话。'
+      },
+      {
+        id: '二宝争抢打架',
+        icon: '👧👦',
+        name: '二宝争抢/打架',
+        desc: '兄弟姐妹争抢玩具、互相推搡或哭闹',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 不做法官，做翻译',
+                        say: '（把两个孩子分开，蹲在中间）「我来帮你们翻译一下——哥哥说他已经等了很久了，该他玩了。弟弟说他还没玩够。两个人都没说错。现在怎么办？你们想一个办法，三分钟后我来听。」',
+            why: '不判定对错，不强迫分享。帮孩子把情绪翻译成语言，他们才有条件自己解决问题。'
+          },
+          {
+            label: '话术 B · 计时器公平法',
+                        say: '「这个玩具太抢手了，需要排队。（拿出手机设倒计时）从现在开始，姐姐玩 5 分钟，闹钟响了轮到弟弟 5 分钟。**谁先来**？姐姐你先的话，弟弟在等的这段时间——你想玩什么别的？」',
+            why: '用外部计时器而不是你的判断来决定轮换，你不是偏袒任何一方。给等待方一个替代方案也很关键。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-boundary', name: '中立裁判', desc: '不做警察和法官。一旦站队，输的那方会觉得「爸爸妈妈偏心」，冲突会从争东西升级为争关注。' },
+          { badge: 'pill-action', name: '计时器原则', desc: '用外部客观工具决定轮流，不是你说了算也不是孩子说了算。计时器是公平的。' },
+          { badge: 'pill-warm', name: '帮孩子说出情绪', desc: '孩子打架往往是因为表达不出来——帮他翻译情绪，当双方都「被听到」后，冲突强度立刻下降。' }
+        ],
+        tip: '永远不要说「你是大的让着小的」。这句话会让大的记恨小的，小的学会仗势欺人。公平对待是二宝关系的基石。'
+      }
+    ]
+  },
+  {
+    id: 'safety',
+    title: '安全教育',
+    subtitle: '危险行为和界限问题——既要严肃，又不能说教',
+    headerIcon: '🛡️',
+    sectionClass: 'safety',
+    scenarios: [
+      {
+        id: '高空抛物',
+        icon: '🪟',
+        name: '高空抛物',
+        desc: '孩子从窗户或阳台往下扔东西',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 后果可视化',
+                        say: '（立刻制止，把孩子带到安全位置，**蹲下平视**）「停！这个东西**不能扔下去**。你看楼下——如果有人刚好在下面，这个东西砸到头上会非常非常疼，会出血，要去医院。我们**一起来想**——如果你在楼下玩，有人从上面扔东西砸到你，你会怎么样？」',
+            why: '用问题引导孩子自己思考，比直接说教有效得多。他说出来的话他会信。'
+          },
+          {
+            label: '话术 B · 实验 + 规则',
+                        say: '「我们来做个小实验。（拿一个轻的安全物品，让孩子从低处扔到地上）听，它会发出声音对不对？外面那么高，东西掉下去砸到人，会比这个响 100 倍。以后所有的东西都要放在阳台里面——这是**我们家的安全规则**。你可以帮妈妈记住这个规则吗？」',
+            why: '用可感知的体验代替抽象说教，然后给孩子一个角色（规则守护者），他会更愿意遵守。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-boundary', name: '后果陈述', desc: '用孩子能理解的具象语言描述后果（很疼、出血、去医院），不说「很危险」这种抽象概念。' },
+          { badge: 'pill-boundary', name: '明确禁令', desc: '用简短、重复、一致的规则语句——「东西不能扔下去」。每次都说同一句话，形成条件反射。' },
+          { badge: 'pill-action', name: '让孩子参与规则', desc: '让他当「安全监督员」，从被动遵守者变成主动维护者，效果翻倍。' }
+        ],
+        tip: '不要等到发生了再教育。第一次靠近窗户/阳台时就要提前说规则。如果你的反应过激，孩子可能为了获得关注而重复行为。'
+      },
+      {
+        id: '玩插座',
+        icon: '🔌',
+        name: '玩插座/危险物品',
+        desc: '孩子用手或物品捅插座孔，或靠近火源',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 明确禁止 + 简单解释',
+                        say: '（立刻用手挡住，**坚定的眼神**接触）「**不可以碰**！插座里面有电，被电到会非常非常疼，比打针疼得多。**只有大人可以碰**插座。记住了吗？你说一遍——**谁可以碰**插座？」',
+            why: '简短、重复、让孩子复述。孩子需要听到固定的规则语句，而不是长篇大论。'
+          },
+          {
+            label: '话术 B · 正面引导 + 替代方案',
+                        say: '「这个你很好奇对不对？你看到妈妈把插头插进去，觉得很神奇。（先认可好奇心）但是这个非常危险，只有大人可以做。来，我给你看一个更酷的——（拿出安全的替代品，比如拼插玩具、带孔洞积木）你可以玩这个，也可以插来插去。」',
+            why: '认可好奇心本身没错，把危险行为替换为安全的替代活动。禁止的同时要给出口。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-boundary', name: '不容商量的禁令', desc: '涉及生命安全的行为用简短、坚定、零协商的语气。不是「好不好」，是「不可以」。' },
+          { badge: 'pill-action', name: '提供安全替代', desc: '孩子的好奇心是健康的，堵塞不如疏导。给他一个可以满足相同探索欲望的安全替代物。' },
+          { badge: 'pill-action', name: '让孩子复述规则', desc: '你说完规则后让他说一遍。他说出来的话，记忆深度远高于听你说。' }
+        ],
+        tip: '买几个插座保护盖提前装上，物理防护是最可靠的第一道防线。教育是第二道。另外，你的充电器每次用完就拔，不要让孩子看到插头「一直插着」。'
+      },
+      {
+        id: '打小朋友推人',
+        icon: '🤚',
+        name: '打小朋友/推人',
+        desc: '孩子打其他小朋友的头、推人或咬人',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 立即制止 + 关注受害方',
+                        say: '（立即**蹲下**抓住孩子的手，语气坚定但不说教）「**不可以打人**。」（然后立即转向被打的孩子）「你疼不疼？我来看看。」（把 90% 的注意力给受害方）',
+            why: '不要长篇大论骂打人的孩子——他打人的目的之一可能是获得关注。让他的行为没有关注回报，反而让受害方获得全部关心。之后再简短说规则。'
+          },
+          {
+            label: '话术 B · 情绪溯源 + 教替代行为',
+                        say: '「你很生气，因为弟弟抢了你的玩具。（帮他说出情绪）**生气可以**，但打人**不可以**。下次你很生气的时候，你可以说——「**我很生气**！」很**大声说出来**，或者**来找妈妈告状**。来，我们练习一下：**我很生气**！（鼓励孩子说出来）」',
+            why: '关键是教一个替代行为。只说「不许打人」不够——孩子需要知道生气时应该做什么。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-boundary', name: '立即制止', desc: '安全类行为必须零容忍、当场制止。你的反应速度就是孩子对这件事严重程度的判断标准。' },
+          { badge: 'pill-warm', name: '关注受害方', desc: '打人可能是为了获得关注——让这个策略失效。把关注重心放到被打的孩子身上，打人频率会下降。' },
+          { badge: 'pill-warm', name: '教替代表达', desc: '孩子打人往往是因为说不出来。教他「我很生气！」这几个字并反复练习。语言能力建立后攻击行为自然减少。' }
+        ],
+        tip: '回家后不要在全家面前复盘「你今天打人了」。私下、平静地问：「当时你打弟弟之前，心里是什么感觉？」——只有理解情绪源头，才能真正消除行为。'
+      },
+      {
+        id: '暴露隐私部位',
+        icon: '🩲',
+        name: '暴露隐私部位',
+        desc: '孩子在公共场合暴露或玩弄隐私部位',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 平静告知 + 身体归属',
+                        say: '（平静语气，不当众呵斥，拉到旁边**小声**说）「**身体有些部位是私密的**——就是**泳衣遮住的地方**。这些地方只能自己看、自己碰，或者爸爸妈妈帮你洗澡的时候。在外面露出来**不可以**哦，这是很重要的事情。你记住了吗？」',
+            why: '用平静的语气传达严肃的规则，不羞辱，不惊吓。用「泳衣覆盖的区域」作为 3-6 岁孩子能理解的身体界限标准。'
+          },
+          {
+            label: '话术 B · 好奇心回应 + 隐私教育',
+                        say: '「你是不是对自己的身体很好奇？这很正常，每个小朋友都会好奇自己的身体。（先正常化）有些部位是很私密的，我们只在浴室或者自己房间里可以看。在幼儿园、外面、有别人在的时候不行。来，我们先穿好裤子，回家你想问什么妈妈都可以回答你。」',
+            why: '先让好奇心正常化，再建立场景化的规则边界。让孩子知道「你可以好奇，但只能在安全私密的环境里探索」。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-safety', name: '身体界限教育', desc: '用「泳衣规则」定义隐私部位——简单、可视化、3 岁就能理解。不要说「那里是羞耻的」，说「那里是私密的」。' },
+          { badge: 'pill-action', name: '不羞辱不惊吓', desc: '孩子没有性意识，只有好奇心。你的反应如果是震惊和愤怒，孩子会学到「身体是羞耻的」，这不是我们想要的效果。' },
+          { badge: 'pill-boundary', name: '场景化规则', desc: '建立「场合+行为」的规则框架——不是说永远不能，而是某些场合不行。这比绝对禁止更容易让孩子理解和遵守。' }
+        ],
+        tip: '这是一个需要反复提醒的话题。每次平静提醒，用同样的词（私密、泳衣规则），形成固定语言。这个阶段也是性教育启蒙的好时机——教孩子「我的身体我做主」，为将来防止性侵打下基础。'
+      },
+      {
+        id: '说脏话骂人',
+        icon: '🗣️',
+        name: '说脏话/骂人',
+        desc: '孩子学说脏话，对家人或小朋友说攻击性语言',
+        media: '',
+        scripts: [
+          {
+            label: '话术 A · 弱化反应 + 给替代词',
+                        say: '（表情不变，语气不变，假装完全没注意到那个词）「哦，你是想说你很生气对不对？下次你可以说——「讨厌」或者「我生气了」。那个词我们不用，因为有人听到会很难过。」',
+            why: '不强化，不追问「你从哪学的」。3-6 岁孩子说脏话 80% 是因为发现这个词能让大人有强烈反应。你不给反应，行为自然消退。'
+          },
+          {
+            label: '话术 B · 赋予新含义 + 幽默处理',
+                        say: '（夸张的困惑表情）「咦？你刚才说了个什么词？好奇怪，妈妈没学过这个词，什么意思呀？」（等孩子反应）「哦，你是想表达——超！级！生！气！对不对？来我们一起说——超级生气！！！」',
+            why: '幽默化解，把孩子拉回到合适的表达方式，同时不让孩子因为脏话获得力量感。缺点是只适合轻度初期，频率高了要切换话术 A。'
+          }
+        ],
+        techniques: [
+          { badge: 'pill-warm', name: '弱化你的反应', desc: '孩子的脏话之所以被强化，是因为你的反应——震惊、愤怒、追问——都是关注。收回关注，行为就会消退。' },
+          { badge: 'pill-action', name: '给替代词', desc: '只禁止不给出口等于白说。同时教一个可以接受的表达方式（讨厌、我生气了），让他知道生气时可以说什么。' },
+          { badge: 'pill-action', name: '检查自己的语言', desc: '孩子说脏话第一来源是家庭环境。检查一下：你生气时嘴里冒出的第一个词是什么？你开车被别了说什么？孩子都听见了。' }
+        ],
+        tip: '这个年龄段说脏话≠品德问题。他只是测试语言的边界和力量，就像测试扔东西会不会碎一样。你把它当成道德问题，反而会坐实它。如果频率升高，才需要排查模仿来源。'
+      }
+    ]
+  }
+];
+
+
+
+// ====== Screen Navigation ======
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + id);
+  if (target) {
+    target.classList.add('active');
+    STATE.screen = id;
+    // Re-trigger animation
+    target.style.opacity = '0';
+    target.style.transform = 'translateY(12px)';
+    requestAnimationFrame(() => {
+      target.style.opacity = '1';
+      target.style.transform = 'translateY(0)';
+    });
+  }
+}
+
+// ====== Analytics ======
+const BITABLE_ENDPOINT = '/track';
+
+function deviceId() {
+  let id = localStorage.getItem('calm_guide_device_id');
+  if (!id) {
+    id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('calm_guide_device_id', id);
+  }
+  return id;
+}
+
+function track(event, props) {
+  props = props || {};
+  props.device_id = deviceId();
+  const now = new Date();
+  const ts = now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0') + '-' +
+    String(now.getDate()).padStart(2, '0') + ' ' +
+    String(now.getHours()).padStart(2, '0') + ':' +
+    String(now.getMinutes()).padStart(2, '0') + ':' +
+    String(now.getSeconds()).padStart(2, '0');
+  const entry = {
+    event,
+    timestamp: ts,
+    ...props
+  };
+  STATE.events.push(entry);
+  console.log('[track]', event, props || '');
+
+  try {
+    const stored = JSON.parse(localStorage.getItem('calm_guide_events') || '[]');
+    stored.push(entry);
+    if (stored.length > 500) stored.splice(0, stored.length - 500);
+    localStorage.setItem('calm_guide_events', JSON.stringify(stored));
+  } catch(e) {}
+
+  // Auto-send to Bitable proxy if configured
+  if (BITABLE_ENDPOINT) {
+    fetch(BITABLE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    }).catch(() => {});
+  }
+}
+
+
+// ====== Welcome → Calm / Guide ======
+function goDirectToGuide() {
+  track('直接看话术');
+  showGuidance();
+}
+
+function startCalm() {
+  track('开始冷静');
+  STATE.calmStarted = true;
+  STATE.countdown = 60;
+  STATE.calmComplete = false;
+  STATE.calmSkipped = false;
+  document.getElementById('countdown').textContent = '60';
+  document.getElementById('breath-text').textContent = '跟着圆圈呼吸';
+  const circle = document.getElementById('breath-circle');
+  circle.classList.remove('mid', 'end');
+  document.getElementById('btn-skip').style.display = '';
+
+  showScreen('calm');
+
+  // Start countdown
+  STATE.timerInterval = setInterval(() => {
+    STATE.countdown--;
+    document.getElementById('countdown').textContent = STATE.countdown;
+
+    // Update breath text at milestones
+    if (STATE.countdown <= 30 && STATE.countdown > 28) {
+      document.getElementById('breath-text').textContent = '你做得很好';
+      document.getElementById('breath-circle').classList.add('mid');
+    }
+    if (STATE.countdown <= 5 && STATE.countdown > 3) {
+      document.getElementById('breath-text').textContent = '你可以了';
+      document.getElementById('breath-circle').classList.add('end');
+    }
+
+    if (STATE.countdown <= 0) {
+      completeCalm();
+    }
+  }, 1000);
+}
+
+function skipCalm() {
+  track('跳过冷静');
+  STATE.calmSkipped = true;
+  clearInterval(STATE.timerInterval);
+  completeCalm();
+}
+
+function completeCalm() {
+  clearInterval(STATE.timerInterval);
+  STATE.calmComplete = true;
+  track('冷静完成', { skipped: STATE.calmSkipped, remaining: STATE.countdown });
+  showScreen('transition');
+}
+
+// ====== Transition → Guidance ======
+function showGuidance() {
+  track('查看话术', { scenario: 'list_opened' });
+  renderScenarios();
+  showScreen('guide');
+  document.getElementById('app').style.minHeight = 'auto';
+}
+
+function renderScenarios() {
+  const container = document.getElementById('scenario-list');
+  let html = '';
+  SCENARIO_SECTIONS.forEach(section => {
+    html += `
+      <div class="section-header section-header-${section.id}">
+        <span class="section-header-icon">${section.headerIcon}</span>
+        <span class="section-header-title">${section.title}</span>
+      </div>
+    `;
+    section.scenarios.forEach(s => {
+      const cardClass = section.sectionClass ? 'scenario-card ' + section.sectionClass : 'scenario-card';
+      const scriptsHtml = s.scripts.map((scr, i) => `
+        <div class="script-panel" id="script-${s.id}-${i}" style="${i === 0 ? '' : 'display:none'}">
+          <div class="say-block">
+            <div class="say-label">💬 你可以这样说</div>
+            <div class="say-text">${scr.say.replace(/\n/g, '<br>').replace(/\*\*(.+?)\*\*/g, '<em class="hl">$1</em>')}</div>
+          </div>
+          <div class="why-block">
+            <div class="why-label">🧠 为什么有效</div>
+            ${scr.why.replace(/\n/g, '<br>')}
+          </div>
+        </div>
+      `).join('');
+      const tabsHtml = s.scripts.map((scr, i) => `
+        <button class="script-tab${i === 0 ? ' active' : ''}" id="tab-${s.id}-${i}" onclick="event.stopPropagation();switchScript('${s.id}', ${i})">${scr.label}</button>
+      `).join('');
+      const tagsHtml = s.techniques.map((t, i) => {
+        const cls = t.badge.replace('pill-', 'tag-');
+        const sep = i > 0 ? '<span class="technique-tag-sep"> · </span>' : '';
+        return sep + '<span class="technique-tag ' + cls + '">' + t.name + '</span>';
+      }).join('');
+      const detailHtml = s.techniques.map(t => `
+        <div class="technique-dot ${t.badge.replace('pill-', 'dot-')}">
+          <span class="technique-dot-desc">${t.desc}</span>
+        </div>
+      `).join('');
+      const mediaHtml = s.media
+        ? `<div class="media-placeholder has-media">${s.media}</div>`
+        : '';
+
+      html += `
+        <div class="${cardClass}" id="card-${s.id}" onclick="toggleScenario('${s.id}')">
+          <div class="scenario-header">
+            <span class="scenario-icon ${section.id === 'safety' ? 'ico-safety' : 'ico-emotion'}">${s.icon}</span>
+            <div class="scenario-info">
+              <div class="scenario-name">${s.name}</div>
+              <div class="scenario-desc">${s.desc}</div>
+            </div>
+            <span class="scenario-arrow">▾</span>
+          </div>
+          <div class="scenario-content">
+            <div class="techniques-tags" onclick="event.stopPropagation();toggleTechDetail('${s.id}')">${tagsHtml}<span class="technique-tag-hint">▾</span></div>
+            <div class="technique-detail" id="tech-detail-${s.id}">${detailHtml}</div>
+            <div class="script-tabs">${tabsHtml}</div>
+            ${scriptsHtml}
+            <div class="script-tip">💡 ${s.tip}</div>
+            ${mediaHtml}
+          </div>
+        </div>
+      `;
+    });
+  });
+  container.innerHTML = html;
+}
+
+function switchScript(scenarioId, index) {
+  const all = [];
+  SCENARIO_SECTIONS.forEach(section => {
+    section.scenarios.forEach(s => all.push(s));
+  });
+  const s = all.find(s => s.id === scenarioId);
+  if (!s) return;
+  s.scripts.forEach((_, i) => {
+    const tab = document.getElementById('tab-' + scenarioId + '-' + i);
+    if (tab) tab.classList.toggle('active', i === index);
+  });
+  s.scripts.forEach((_, i) => {
+    const panel = document.getElementById('script-' + scenarioId + '-' + i);
+    if (panel) panel.style.display = i === index ? '' : 'none';
+  });
+}
+
+
+function toggleTechDetail(scenarioId) {
+  const detail = document.getElementById('tech-detail-' + scenarioId);
+  const card = document.getElementById('card-' + scenarioId);
+  if (!detail) return;
+  const isOpen = detail.classList.contains('show');
+  document.querySelectorAll('.technique-detail').forEach(d => d.classList.remove('show'));
+  document.querySelectorAll('.technique-tag-hint').forEach(h => h.classList.remove('open'));
+  if (!isOpen) {
+    detail.classList.add('show');
+    const hint = card.querySelector('.technique-tag-hint');
+    if (hint) hint.classList.add('open');
+  }
+}
+
+function toggleScenario(id) {
+  const card = document.getElementById('card-' + id);
+  const wasExpanded = card.classList.contains('expanded');
+
+  document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('expanded'));
+  document.querySelectorAll('.script-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.script-panel').forEach(p => p.style.display = 'none');
+  
+  const all = [];
+  SCENARIO_SECTIONS.forEach(section => {
+    section.scenarios.forEach(s => all.push(s));
+  });
+  all.forEach(s => {
+    const tab0 = document.getElementById('tab-' + s.id + '-0');
+    const panel0 = document.getElementById('script-' + s.id + '-0');
+    if (tab0) tab0.classList.add('active');
+    if (panel0) panel0.style.display = '';
+  });
+
+  if (!wasExpanded) {
+    card.classList.add('expanded');
+    STATE.viewedScenarios.add(id);
+    track('查看话术', { scenario: id });
+  }
+}
+
+
+// ====== Feedback ======
+function openFeedback() {
+  track('打开反馈');
+  document.getElementById('feedback-modal').classList.add('active');
+  // Reset state
+  STATE.feedback = { q0: null, q1: null, q2: null };
+  document.querySelectorAll('.feedback-opt').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-submit-fb').disabled = true;
+  document.getElementById('feedback-form').style.display = '';
+  document.getElementById('feedback-thanks').classList.remove('show');
+}
+
+function closeFeedback() {
+  document.getElementById('feedback-modal').classList.remove('active');
+}
+
+// Feedback option selection
+document.addEventListener('click', function(e) {
+  if (!e.target.classList.contains('feedback-opt')) return;
+  const q = e.target.dataset.q;
+  const v = e.target.dataset.v;
+
+  // Deselect siblings
+  const siblings = document.querySelectorAll(`.feedback-opt[data-q="${q}"]`);
+  siblings.forEach(b => b.classList.remove('selected'));
+
+  // Select this one
+  e.target.classList.add('selected');
+  STATE.feedback['q' + q] = v;
+
+  // Enable submit if both answered
+  if (STATE.feedback.q0 && STATE.feedback.q1 && STATE.feedback.q2) {
+    document.getElementById('btn-submit-fb').disabled = false;
+  }
+});
+
+// Close modal on overlay click
+document.getElementById('feedback-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeFeedback();
+});
+
+function submitFeedback() {
+  track('提交反馈', STATE.feedback);
+  document.getElementById('feedback-form').style.display = 'none';
+  document.getElementById('feedback-thanks').classList.add('show');
+
+  // Auto close after 2s
+  setTimeout(() => {
+    closeFeedback();
+    // Reset for next open
+    setTimeout(() => {
+      document.getElementById('feedback-form').style.display = '';
+      document.getElementById('feedback-thanks').classList.remove('show');
+    }, 400);
+  }, 2000);
+}
+
+// ====== Share ======
+function doShare() {
+  track('点击分享');
+
+  const shareData = {
+    title: '冷静-引导 · 家长情绪急救',
+    text: '孩子闹情绪？先帮你60秒冷静，再给你一句能说的话。我试过了，挺有用的。',
+    url: window.location.href
+  };
+
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {
+      // User cancelled or error — try clipboard fallback
+      copyShareLink();
+    });
+  } else {
+    copyShareLink();
+  }
+}
+
+function copyShareLink() {
+  const text = '孩子闹情绪？先帮你60秒冷静，再给你一句能说的话。\n' + window.location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('链接已复制，去微信粘贴发给朋友吧');
+    }).catch(() => {
+      showToast('分享链接：' + window.location.href);
+    });
+  } else {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('链接已复制，去微信粘贴发给朋友吧');
+  }
+}
+
+// ====== Toast ======
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2500);
+}
+
+// ====== Init ======
+function init() {
+  track('页面打开', {
+    userAgent: navigator.userAgent,
+    screenWidth: window.innerWidth,
+    screenHeight: window.innerHeight,
+    language: navigator.language
+  });
+
+  // Pre-render scenarios so DOM is ready
+  renderScenarios();
+}
+
+// Start
+init();
+</script>
+
+</body>
+</html>
