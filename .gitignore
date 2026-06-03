@@ -1,2 +1,4 @@
 track-server.py
 track-server.py
+track-server.py
+*.pyc
